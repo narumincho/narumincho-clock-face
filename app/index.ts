@@ -24,7 +24,7 @@ const dayOfWeekToText = (value: number): string => {
     case 5:
       return "Vendredo";
     case 6:
-      return "Sabate";
+      return "Sabato";
   }
 };
 

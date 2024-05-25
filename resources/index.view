@@ -2,7 +2,7 @@
   <text
     id="dayOfWeek"
     x="50%"
-    y="50%-80"
+    y="50%-90"
     fill="white"
     font-size="28"
     font-family="System-Regular"
@@ -16,7 +16,7 @@
     x="50%-64"
     y="50%-40"
     fill="white"
-    font-size="28"
+    font-size="30"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="4"
@@ -142,7 +142,7 @@
       ??
     </text>
     <text
-      x="50%+28"
+      x="50%+30"
       fill="white"
       font-size="16"
       font-family="System-Regular"
