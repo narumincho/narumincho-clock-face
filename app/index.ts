@@ -12,19 +12,19 @@ const format2Digit = (value: number): string => {
 const dayOfWeekToText = (value: number): string => {
   switch (value) {
     case 0:
-      return "Sunday";
+      return "Dimanĉo";
     case 1:
-      return "Monday";
+      return "Lundo";
     case 2:
-      return "Tuesday";
+      return "Mardo";
     case 3:
-      return "Wednesday";
+      return "Merkredo";
     case 4:
-      return "Thursday";
+      return "Ĵaŭdo";
     case 5:
-      return "Friday";
+      return "Vendredo";
     case 6:
-      return "Saturday";
+      return "Sabate";
   }
 };
 
