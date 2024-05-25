@@ -128,28 +128,65 @@
       se
     </text>
   </g>
-   <g transform="translate(0, 128)">
-    <!-- battery -->
-    <text
-      id="battery"
-      x="50%"
-      fill="white"
-      font-size="32"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="3"
-    >
-      ??
-    </text>
-    <text
-      x="50%+30"
-      fill="white"
-      font-size="16"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="1"
-    >
-      %
-    </text>
-  </g>
+  <!-- battery -->
+  <rect
+    id="batteryBackground"
+    x="290"
+    y="50"
+    width="16"
+    height="250"
+    fill="#333333"
+  />
+  <rect
+    id="battery"
+    x="292"
+    y="52"
+    width="12"
+    height="246"
+    fill="green"
+  />
+  <!-- from birthday -->
+  <text
+    id="lifeDate"
+    x="50%"
+    y="280"
+    fill="#fcba03"
+    font-size="22"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="30"
+  >
+    lDate
+  </text>
+  <text
+    x="50%+30"
+    y="280"
+    fill="#fcba03"
+    font-size="16"
+    font-family="System-Regular"
+  >
+    tagoj
+  </text>
+  <text
+    id="lifeYear"
+    x="50%"
+    y="300"
+    fill="#fcba03"
+    font-size="20"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="5"
+  >
+    lYear
+  </text>
+  <text
+    id="lifeYear"
+    x="50%+30"
+    y="300"
+    fill="#fcba03"
+    font-size="16"
+    font-family="System-Regular"
+  >
+    jaroj
+  </text>
 </svg>
