@@ -12,11 +12,11 @@ import {
   timeTexts,
 } from "../app/face.ts";
 import {
-  dateEffectKind,
+  type Effect,
   type EffectFrame,
   effectFrame,
-  type EffectKind,
   gold,
+  isZoromeDay,
   restFrame,
   white,
 } from "../app/effects.ts";
@@ -170,7 +170,7 @@ export type FaceState = {
   /** 今日の歩数. 省略すると 8432 歩 */
   readonly steps?: number;
   readonly birthday?: Birthday;
-  readonly effect?: { readonly kind: EffectKind; readonly elapsed: number };
+  readonly effect?: { readonly effect: Effect; readonly elapsed: number };
 };
 
 /** app/index.ts が要素に設定するのと同じ値を id ごとにまとめる */
@@ -183,7 +183,7 @@ export const faceOverrides = (state: FaceState): Overrides => {
   const times = timeTexts(state.date);
   const frame: EffectFrame = state.effect === undefined
     ? restFrame
-    : effectFrame(state.effect.kind, state.effect.elapsed);
+    : effectFrame(state.effect.effect, state.effect.elapsed);
   overrides.set("steps", { text: formatSteps(state.steps ?? 8432) });
   for (const [id, text] of Object.entries({ ...dates, ...times })) {
     overrides.set(id, { text });
@@ -195,9 +195,7 @@ export const faceOverrides = (state: FaceState): Overrides => {
     });
   }
   // ゾロ目の日は月日を金色にする (app/index.ts の applyDateColor と同じ)
-  const zoromeDay =
-    dateEffectKind(state.date.getMonth() + 1, state.date.getDate()) !==
-      undefined;
+  const zoromeDay = isZoromeDay(state.date.getMonth() + 1, state.date.getDate());
   const dateColor = frame.dateColor ?? (zoromeDay ? gold : white);
   for (const id of ["month", "day"]) {
     overrides.set(id, {

@@ -9,7 +9,11 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { effectDuration, type EffectKind } from "../app/effects.ts";
+import {
+  type Effect,
+  effectDuration,
+  hourPalette,
+} from "../app/effects.ts";
 import { type FaceState, renderFaceSvg } from "./face-svg.ts";
 
 const root = path.join(import.meta.dirname, "..");
@@ -39,34 +43,50 @@ const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState 
   },
 ];
 
-const fps = 20;
+const fps = 15;
 
-/** 演出のアニメーション. 演出の前後に少し止まった画面を入れる */
+const styleNames = ["輪と星", "光の粒", "2 つの彗星", "花火", "流れ星", "らせん"];
+
+/** 演出のアニメーション. 毎時は 24 通りのうち 6 時間ぶん (動きが全部違うもの) を載せる */
 export const animations: ReadonlyArray<
-  { readonly title: string; readonly kind: EffectKind; readonly date: Date }
+  { readonly title: string; readonly effect: Effect; readonly date: Date }
 > = [
-  { title: "毎正時 (13:00)", kind: "hour", date: new Date(2026, 11, 10, 13, 0, 0) },
-  { title: "00:00 花火", kind: "fireworks", date: new Date(2026, 11, 10, 0, 0, 0) },
-  { title: "11:11 虹色の光の粒", kind: "kirakira", date: new Date(2026, 11, 10, 11, 11, 11) },
-  { title: "22:22 2 つの彗星", kind: "orbit", date: new Date(2026, 11, 10, 22, 22, 22) },
-  { title: "月と日が同じ日 (12/12) 紙吹雪", kind: "confetti", date: new Date(2026, 11, 12, 15, 0, 0) },
-  { title: "数字がそろう日 (2/22) 流れ星", kind: "meteor", date: new Date(2027, 1, 22, 15, 0, 0) },
+  ...[6, 13, 20, 3, 10, 17].map((hour) => ({
+    title: `${hour}:00 ${styleNames[hour % 6]} (${hourPalette(hour).name}の色)`,
+    effect: { type: "hour", hour } as const,
+    date: new Date(2026, 11, 10, hour, 0, 0),
+  })),
+  {
+    title: "13:13:13 ゾロ目 (その時間の動きを虹色で)",
+    effect: { type: "zorome", hour: 13 },
+    date: new Date(2026, 11, 10, 13, 13, 13),
+  },
+  {
+    title: "12/12 10:10:10 ゾロ目の日の紙吹雪",
+    effect: { type: "zoromeDay" },
+    date: new Date(2026, 11, 12, 10, 10, 10),
+  },
+  {
+    title: "12/12 12:12:12 全部そろう瞬間",
+    effect: { type: "allAligned" },
+    date: new Date(2026, 11, 12, 12, 12, 12),
+  },
 ];
 
-const effectFrames = (kind: EffectKind, date: Date): Array<string> => {
-  const frameCount = Math.ceil(((effectDuration(kind) + 600) / 1000) * fps);
+const effectFrames = (effect: Effect, date: Date): Array<string> => {
+  const frameCount = Math.ceil(((effectDuration(effect) + 600) / 1000) * fps);
   return Array.from({ length: frameCount }, (_, i) =>
     renderFaceSvg(view, {
       date,
       chargeLevel: 72,
       charging: false,
-      effect: { kind, elapsed: (i * 1000) / fps },
+      effect: { effect, elapsed: (i * 1000) / fps },
     }));
 };
 
 const animationFrames = animations.map((animation) => ({
   title: animation.title,
-  frames: effectFrames(animation.kind, animation.date),
+  frames: effectFrames(animation.effect, animation.date),
 }));
 
 fs.mkdirSync(outDir, { recursive: true });

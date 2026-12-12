@@ -18,15 +18,15 @@ import {
   timeTexts,
 } from "./face";
 import {
-  dateEffectKind,
+  type Effect,
   effectDuration,
   type EffectFrame,
   effectFrame,
-  type EffectKind,
-  effectKindAt,
   gold,
+  isZoromeDay,
   restFrame,
   white,
+  zoromeEffectAt,
 } from "./effects";
 
 /** コンパニオンから受け取った誕生日を保存するファイル */
@@ -79,19 +79,17 @@ const setText = (element: Element, text: string): void => {
 /** 日付が変わったか調べるための値. 誕生日が変わったときは -1 にして再計算させる */
 let lastDateKey = -1;
 
-/** 今日がゾロ目の日ならその演出. ゾロ目の日は月日を金色にする */
-let todayEffectKind: EffectKind | undefined = undefined;
+/** 今日がゾロ目の日 (12/12 など) か. ゾロ目の日は月日を金色にする */
+let zoromeDay = false;
 
 const dateSeparatorColor = "#aaaaaa";
 
 const applyDateColor = (color: string | undefined): void => {
-  const numberColor = color ?? (todayEffectKind === undefined ? white : gold);
+  const numberColor = color ?? (zoromeDay ? gold : white);
   monthElement.style.fill = numberColor;
   dayElement.style.fill = numberColor;
   for (const element of dateSeparatorElements) {
-    element.style.fill = todayEffectKind === undefined
-      ? dateSeparatorColor
-      : numberColor;
+    element.style.fill = zoromeDay ? numberColor : dateSeparatorColor;
   }
 };
 
@@ -108,7 +106,7 @@ const updateDate = (today: Date): void => {
   dayOfWeekElement.text = texts.dayOfWeek;
   lifeDateElement.text = texts.lifeDate;
   lifeYearElement.text = texts.lifeYear;
-  todayEffectKind = dateEffectKind(today.getMonth() + 1, today.getDate());
+  zoromeDay = isZoromeDay(today.getMonth() + 1, today.getDate());
   applyDateColor(undefined);
 };
 
@@ -169,23 +167,23 @@ const applyEffectFrame = (frame: EffectFrame): void => {
   });
 };
 
-let effectKind: EffectKind = "hour";
+let currentEffect: Effect = { type: "hour", hour: 0 };
 let effectStartTime = 0;
 let effectRunning = false;
 
 const effectStep = (): void => {
   const elapsed = Date.now() - effectStartTime;
-  if (elapsed >= effectDuration(effectKind) || !display.on) {
+  if (elapsed >= effectDuration(currentEffect) || !display.on) {
     applyEffectFrame(restFrame);
     effectRunning = false;
     return;
   }
-  applyEffectFrame(effectFrame(effectKind, elapsed));
+  applyEffectFrame(effectFrame(currentEffect, elapsed));
   requestAnimationFrame(effectStep);
 };
 
-const startEffect = (kind: EffectKind): void => {
-  effectKind = kind;
+const startEffect = (effect: Effect): void => {
+  currentEffect = effect;
   effectStartTime = Date.now();
   if (!effectRunning) {
     effectRunning = true;
@@ -193,40 +191,32 @@ const startEffect = (kind: EffectKind): void => {
   }
 };
 
-/** 演出を最後に始めた分 (時 * 60 + 分). 画面が消えたら -1 に戻し, 次に点いたときにもう一度見せる */
-let lastEffectMinute = -1;
-
-/** ゾロ目の日の演出を最後に見せた日 (dateKey). その日に初めて画面を見たときに 1 回見せる */
-let lastDateEffectKey = -1;
+/** 毎時の演出を最後に始めた時. 画面が消えたら -1 に戻し, xx:00 のうちに点いたときにもう一度見せる */
+let lastHourEffect = -1;
 
 const startEffectIfNeeded = (now: Date): void => {
   const hours = now.getHours();
   const minutes = now.getMinutes();
-  const kind = effectKindAt(hours, minutes, todayEffectKind);
-  const minuteKey = hours * 60 + minutes;
-  if (kind !== undefined && minuteKey !== lastEffectMinute) {
-    lastEffectMinute = minuteKey;
-    if (kind === todayEffectKind) {
-      lastDateEffectKey = lastDateKey;
+  // 時・分・秒がそろう瞬間 (13:13:13 など) のゾロ目の演出
+  const zorome = zoromeEffectAt(
+    now.getMonth() + 1,
+    now.getDate(),
+    hours,
+    minutes,
+    now.getSeconds(),
+  );
+  if (zorome !== undefined) {
+    if (minutes === 0) {
+      // 00:00:00 は毎時の演出の代わりにゾロ目の演出を見せる
+      lastHourEffect = hours;
     }
-    startEffect(kind);
+    startEffect(zorome);
     return;
   }
-  // 11:11:11 や 22:22:22 のように秒までそろったときにもう一度
-  if (
-    hours === minutes && minutes !== 0 && kind !== undefined &&
-    now.getSeconds() === minutes
-  ) {
-    startEffect(kind);
-    return;
-  }
-  // ゾロ目の日に初めて画面を見たとき (ほかの演出が終わってから)
-  if (
-    todayEffectKind !== undefined && lastDateEffectKey !== lastDateKey &&
-    !effectRunning
-  ) {
-    lastDateEffectKey = lastDateKey;
-    startEffect(todayEffectKind);
+  // 毎時 (xx:00). 1 時間ごとに違う演出
+  if (minutes === 0 && lastHourEffect !== hours) {
+    lastHourEffect = hours;
+    startEffect({ type: "hour", hour: hours });
   }
 };
 
@@ -255,7 +245,7 @@ display.addEventListener("change", () => {
     updateBattery();
   } else {
     clock.granularity = "off";
-    lastEffectMinute = -1;
+    lastHourEffect = -1;
   }
 });
 
