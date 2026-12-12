@@ -4,50 +4,28 @@ import { display } from "display";
 import * as fs from "fs";
 import { peerSocket } from "messaging";
 import { battery, charger } from "power";
-
-/** 誕生日 (月は 1 始まり) */
-type Birthday = {
-  readonly year: number;
-  readonly month: number;
-  readonly day: number;
-};
-
-/** 設定で誕生日が指定されていないときに使う誕生日 */
-const defaultBirthday: Birthday = { year: 1998, month: 10, day: 28 };
+import {
+  batteryBarWidth,
+  batteryColor,
+  type Birthday,
+  dateKey,
+  dateTexts,
+  defaultBirthday,
+  isValidBirthday,
+  timeTexts,
+} from "./face";
+import {
+  effectCenter,
+  effectDuration,
+  type EffectFrame,
+  effectFrame,
+  type EffectKind,
+  effectKindAt,
+  restFrame,
+} from "./effects";
 
 /** コンパニオンから受け取った誕生日を保存するファイル */
 const birthdayFileName = "birthday.cbor";
-
-const millisecondsPerDay = 1000 * 60 * 60 * 24;
-
-const dayOfWeekTexts: ReadonlyArray<string> = [
-  "Dimanĉo",
-  "Lundo",
-  "Mardo",
-  "Merkredo",
-  "Ĵaŭdo",
-  "Vendredo",
-  "Sabato",
-];
-
-const format2Digit = (value: number): string =>
-  value < 10 ? "0" + value.toString() : value.toString();
-
-const isValidBirthday = (value: unknown): value is Birthday => {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const { year, month, day } = value as Birthday;
-  return (
-    typeof year === "number" &&
-    typeof month === "number" &&
-    typeof day === "number" &&
-    month >= 1 &&
-    month <= 12 &&
-    day >= 1 &&
-    day <= 31
-  );
-};
 
 const loadBirthday = (): Birthday => {
   try {
@@ -68,13 +46,19 @@ let birthday = loadBirthday();
 const yearElement = document.getElementById("year");
 const monthElement = document.getElementById("month");
 const dayElement = document.getElementById("day");
-const hoursElement = document.getElementById("hours");
-const minutesElement = document.getElementById("minutes");
-const secondsElement = document.getElementById("seconds");
+const hoursElement = document.getElementById("hours") as TextElement;
+const minutesElement = document.getElementById("minutes") as TextElement;
+const secondsElement = document.getElementById("seconds") as TextElement;
 const dayOfWeekElement = document.getElementById("dayOfWeek");
-const batteryElement = document.getElementById("battery") as GraphicsElement;
+const batteryElement = document.getElementById("battery") as RectElement;
 const lifeDateElement = document.getElementById("lifeDate");
 const lifeYearElement = document.getElementById("lifeYear");
+const ringElements = restFrame.rings.map(
+  (_, i) => document.getElementById("effectRing" + i) as ArcElement,
+);
+const sparkleElements = restFrame.sparkles.map(
+  (_, i) => document.getElementById("sparkle" + i) as CircleElement,
+);
 
 /** 書き換えが必要なときだけ text を代入して描画の負荷を減らす */
 const setText = (element: Element, text: string): void => {
@@ -87,62 +71,119 @@ const setText = (element: Element, text: string): void => {
 let lastDateKey = -1;
 
 const updateDate = (today: Date): void => {
-  const dateKey = today.getFullYear() * 10000 +
-    (today.getMonth() + 1) * 100 +
-    today.getDate();
-  if (dateKey === lastDateKey) {
+  const key = dateKey(today);
+  if (key === lastDateKey) {
     return;
   }
-  lastDateKey = dateKey;
-
-  yearElement.text = today.getFullYear().toString();
-  monthElement.text = format2Digit(today.getMonth() + 1);
-  dayElement.text = format2Digit(today.getDate());
-  dayOfWeekElement.text = dayOfWeekTexts[today.getDay()];
-
-  // 時刻や夏時間の影響を受けないように, 日付だけを UTC として差を取る
-  const lifeDate = Math.floor(
-    (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
-      Date.UTC(birthday.year, birthday.month - 1, birthday.day)) /
-      millisecondsPerDay,
-  );
-  lifeDateElement.text = lifeDate.toString();
-  // 28.1 と 28.10 で幅が変わらないように小数点以下は常に 2 桁表示する
-  lifeYearElement.text = (Math.floor((lifeDate / 365.2425) * 100) / 100)
-    .toFixed(2);
-};
-
-const batteryBarTop = 52;
-const batteryBarMaxHeight = 246;
-
-const batteryColor = (): string => {
-  if (charger.connected) {
-    return "deepskyblue";
-  }
-  const level = battery.chargeLevel;
-  if (level <= 15) {
-    return "red";
-  }
-  if (level <= 30) {
-    return "orange";
-  }
-  return "green";
+  lastDateKey = key;
+  const texts = dateTexts(today, birthday);
+  yearElement.text = texts.year;
+  monthElement.text = texts.month;
+  dayElement.text = texts.day;
+  dayOfWeekElement.text = texts.dayOfWeek;
+  lifeDateElement.text = texts.lifeDate;
+  lifeYearElement.text = texts.lifeYear;
 };
 
 const updateBattery = (): void => {
-  const height = Math.round(
-    (battery.chargeLevel * batteryBarMaxHeight) / 100,
+  batteryElement.width = batteryBarWidth(battery.chargeLevel);
+  batteryElement.style.fill = batteryColor(
+    battery.chargeLevel,
+    charger.connected,
   );
-  batteryElement.y = batteryBarTop + batteryBarMaxHeight - height;
-  batteryElement.height = height;
-  batteryElement.style.fill = batteryColor();
 };
 
+/* ---------- 毎正時とゾロ目の演出 ---------- */
+
+const applyEffectFrame = (frame: EffectFrame): void => {
+  hoursElement.style.fill = frame.timeColor;
+  minutesElement.style.fill = frame.timeColor;
+  secondsElement.style.fill = frame.timeColor;
+  frame.rings.forEach((ring, i) => {
+    const element = ringElements[i];
+    if (ring.opacity <= 0) {
+      element.style.display = "none";
+      return;
+    }
+    element.style.display = "inline";
+    element.x = effectCenter.x - ring.r;
+    element.y = effectCenter.y - ring.r;
+    element.width = ring.r * 2;
+    element.height = ring.r * 2;
+    element.arcWidth = ring.arcWidth;
+    element.style.fill = ring.color;
+    element.style.opacity = ring.opacity;
+  });
+  frame.sparkles.forEach((sparkle, i) => {
+    const element = sparkleElements[i];
+    if (sparkle.opacity <= 0) {
+      element.style.display = "none";
+      return;
+    }
+    element.style.display = "inline";
+    element.cx = sparkle.cx;
+    element.cy = sparkle.cy;
+    element.r = sparkle.r;
+    element.style.fill = sparkle.color;
+    element.style.opacity = sparkle.opacity;
+  });
+};
+
+let effectKind: EffectKind = "hour";
+let effectStartTime = 0;
+let effectRunning = false;
+
+const effectStep = (): void => {
+  const elapsed = Date.now() - effectStartTime;
+  if (elapsed >= effectDuration || !display.on) {
+    applyEffectFrame(restFrame);
+    effectRunning = false;
+    return;
+  }
+  applyEffectFrame(effectFrame(effectKind, elapsed));
+  requestAnimationFrame(effectStep);
+};
+
+const startEffect = (kind: EffectKind): void => {
+  effectKind = kind;
+  effectStartTime = Date.now();
+  if (!effectRunning) {
+    effectRunning = true;
+    requestAnimationFrame(effectStep);
+  }
+};
+
+/** 演出を最後に始めた分 (時 * 60 + 分). 画面が消えたら -1 に戻し, 次に点いたときにもう一度見せる */
+let lastEffectMinute = -1;
+
+const startEffectIfNeeded = (now: Date): void => {
+  const hours = now.getHours();
+  const minutes = now.getMinutes();
+  const kind = effectKindAt(hours, minutes);
+  if (kind === undefined) {
+    return;
+  }
+  const minuteKey = hours * 60 + minutes;
+  if (minuteKey !== lastEffectMinute) {
+    lastEffectMinute = minuteKey;
+    startEffect(kind);
+    return;
+  }
+  // 11:11:11 や 22:22:22 のように秒までそろったときにもう一度
+  if (kind === "zorome" && now.getSeconds() === minutes && minutes !== 0) {
+    startEffect(kind);
+  }
+};
+
+/* ---------- 時刻の更新 ---------- */
+
 const updateTime = (now: Date): void => {
-  setText(hoursElement, format2Digit(now.getHours()));
-  setText(minutesElement, format2Digit(now.getMinutes()));
-  setText(secondsElement, format2Digit(now.getSeconds()));
+  const texts = timeTexts(now);
+  setText(hoursElement, texts.hours);
+  setText(minutesElement, texts.minutes);
+  setText(secondsElement, texts.seconds);
   updateDate(now);
+  startEffectIfNeeded(now);
 };
 
 clock.granularity = "seconds";
@@ -158,6 +199,7 @@ display.addEventListener("change", () => {
     updateBattery();
   } else {
     clock.granularity = "off";
+    lastEffectMinute = -1;
   }
 });
 

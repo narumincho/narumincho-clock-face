@@ -1,22 +1,40 @@
 <svg viewport-fill="black">
+  <!-- 毎正時とゾロ目の演出 (app/effects.ts). 数字の後ろに描くために先に置く -->
+  <arc id="effectRing0" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectRing1" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectRing2" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <circle id="sparkle0" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle1" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle2" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle3" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle4" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle5" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle6" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle7" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle8" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle9" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle10" cx="168" cy="176" r="0" fill="white" display="none" />
+  <circle id="sparkle11" cx="168" cy="176" r="0" fill="white" display="none" />
+  <!-- 曜日 -->
   <text
     id="dayOfWeek"
     x="50%"
-    y="50%-90"
+    y="60"
     fill="white"
-    font-size="28"
+    font-size="32"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="9"
   >
     dayOfWeek
   </text>
+  <!-- 年月日 -->
   <text
     id="year"
-    x="50%-64"
-    y="50%-40"
+    x="50%-76"
+    y="106"
     fill="white"
-    font-size="30"
+    font-size="36"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="4"
@@ -24,10 +42,10 @@
     year
   </text>
   <text
-    x="50%-24"
-    y="50%-40"
-    fill="#cccccc"
-    font-size="20"
+    x="50%-18"
+    y="99"
+    fill="#aaaaaa"
+    font-size="24"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="1"
@@ -36,21 +54,21 @@
   </text>
   <text
     id="month"
-    x="50%"
-    y="50%-40"
+    x="50%+20"
+    y="106"
     fill="white"
-    font-size="32"
+    font-size="38"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="4"
+    text-length="2"
   >
     mo
   </text>
   <text
-    x="50%+24"
-    y="50%-40"
-    fill="#cccccc"
-    font-size="20"
+    x="50%+56"
+    y="99"
+    fill="#aaaaaa"
+    font-size="24"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="1"
@@ -59,132 +77,123 @@
   </text>
   <text
     id="day"
-    x="50%+48"
-    y="50%-40"
+    x="50%+92"
+    y="106"
     fill="white"
-    font-size="32"
+    font-size="38"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="4"
+    text-length="2"
   >
     da
   </text>
-  <g transform="translate(0, 24)">
-    <!-- time -->
-    <text
-      id="hours"
-      x="50%-90"
-      y="50%+32"
-      fill="white"
-      font-size="78"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      ho
-    </text>
-    <text
-      x="50%-44"
-      y="50%+16"
-      fill="#cccccc"
-      font-size="32"
-      font-family="System-Regular"
-      text-anchor="middle"
-    >
-      :
-    </text>
-    <text
-      id="minutes"
-      x="50%"
-      y="50%+32"
-      fill="white"
-      font-size="78"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      mi
-    </text>
-    <text
-      x="50%+44"
-      y="50%+24"
-      fill="#cccccc"
-      font-size="32"
-      font-family="System-Regular"
-      text-anchor="middle"
-    >
-      :
-    </text>
-    <text
-      id="seconds"
-      x="50%+76"
-      y="50%+32"
-      fill="white"
-      font-size="48"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      se
-    </text>
-  </g>
-  <!-- battery -->
+  <!-- 時刻 -->
+  <text
+    id="hours"
+    x="50%-76"
+    y="212"
+    fill="white"
+    font-size="112"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    ho
+  </text>
+  <text
+    x="50%"
+    y="196"
+    fill="#aaaaaa"
+    font-size="48"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="1"
+  >
+    :
+  </text>
+  <text
+    id="minutes"
+    x="50%+76"
+    y="212"
+    fill="white"
+    font-size="112"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    mi
+  </text>
+  <text
+    id="seconds"
+    x="50%"
+    y="246"
+    fill="white"
+    font-size="42"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    se
+  </text>
+  <!-- 電池残量 (幅は app/face.ts の batteryBar と合わせる) -->
   <rect
     id="batteryBackground"
-    x="290"
-    y="50"
-    width="16"
-    height="250"
+    x="94"
+    y="258"
+    width="148"
+    height="10"
     fill="#333333"
   />
   <rect
     id="battery"
-    x="292"
-    y="52"
-    width="12"
-    height="246"
-    fill="green"
+    x="96"
+    y="260"
+    width="144"
+    height="6"
+    fill="limegreen"
   />
-  <!-- from birthday -->
+  <!-- 生まれてからの日数と年数 -->
   <text
     id="lifeDate"
-    x="50%"
-    y="280"
+    x="50%+6"
+    y="296"
     fill="#fcba03"
-    font-size="22"
+    font-size="26"
     font-family="System-Regular"
-    text-anchor="middle"
+    text-anchor="end"
     text-length="6"
   >
     lDate
   </text>
   <text
-    x="50%+30"
-    y="280"
+    x="50%+12"
+    y="296"
     fill="#fcba03"
-    font-size="16"
+    font-size="20"
     font-family="System-Regular"
+    text-anchor="start"
   >
     tagoj
   </text>
   <text
     id="lifeYear"
-    x="50%"
-    y="300"
+    x="50%+6"
+    y="322"
     fill="#fcba03"
-    font-size="20"
+    font-size="24"
     font-family="System-Regular"
-    text-anchor="middle"
+    text-anchor="end"
     text-length="6"
   >
     lYear
   </text>
   <text
-    x="50%+30"
-    y="300"
+    x="50%+12"
+    y="322"
     fill="#fcba03"
-    font-size="16"
+    font-size="20"
     font-family="System-Regular"
+    text-anchor="start"
   >
     jaroj
   </text>

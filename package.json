@@ -26,6 +26,7 @@
   "scripts": {
     "build": "fitbit-build",
     "debug": "fitbit",
-    "update-package-json": "ncu -u"
+    "update-package-json": "ncu -u",
+    "preview": "node --experimental-strip-types scripts/preview.ts"
   }
 }

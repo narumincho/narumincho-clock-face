@@ -1,0 +1,90 @@
+/**
+ * 文字盤の見た目をブラウザで確かめるためのプレビューを作る.
+ *
+ *   npm run preview
+ *
+ * preview/index.html に, いくつかの時刻と電池残量の画面と,
+ * 毎正時とゾロ目の演出のアニメーションを書き出す.
+ * フォントは実機の System-Regular ではなく Inter などで代用するので, 配置や大きさの目安として使う
+ */
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { effectDuration, type EffectKind } from "../app/effects.ts";
+import { type FaceState, renderFaceSvg } from "./face-svg.ts";
+
+const root = path.join(import.meta.dirname, "..");
+const outDir = path.join(root, "preview");
+const view = fs.readFileSync(path.join(root, "resources/index.view"), "utf8");
+
+const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState }> = [
+  {
+    title: "ふだん",
+    state: { date: new Date(2026, 11, 12, 18, 36, 12), chargeLevel: 72, charging: false },
+  },
+  {
+    title: "電池 30% 以下",
+    state: { date: new Date(2026, 11, 9, 9, 41, 3), chargeLevel: 24, charging: false },
+  },
+  {
+    title: "電池 15% 以下",
+    state: { date: new Date(2026, 11, 10, 7, 5, 48), chargeLevel: 12, charging: false },
+  },
+  {
+    title: "充電中",
+    state: { date: new Date(2026, 11, 11, 23, 59, 30), chargeLevel: 45, charging: true },
+  },
+];
+
+const fps = 20;
+
+const effectFrames = (kind: EffectKind, date: Date): Array<string> => {
+  const frameCount = Math.ceil(((effectDuration + 600) / 1000) * fps);
+  return Array.from({ length: frameCount }, (_, i) =>
+    renderFaceSvg(view, {
+      date,
+      chargeLevel: 72,
+      charging: false,
+      effect: { kind, elapsed: (i * 1000) / fps },
+    }));
+};
+
+const animations = [
+  { title: "毎正時 (13:00)", frames: effectFrames("hour", new Date(2026, 11, 12, 13, 0, 0)) },
+  { title: "ゾロ目 (11:11)", frames: effectFrames("zorome", new Date(2026, 11, 12, 11, 11, 11)) },
+];
+
+fs.mkdirSync(outDir, { recursive: true });
+for (const [i, scene] of scenes.entries()) {
+  fs.writeFileSync(path.join(outDir, `scene-${i}.svg`), renderFaceSvg(view, scene.state));
+}
+
+const html = `<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>narumincho-clock-face preview</title>
+<style>
+  body { background: #222; color: #eee; font-family: sans-serif; }
+  .grid { display: flex; flex-wrap: wrap; gap: 24px; }
+  figure { margin: 0; }
+  .face { width: 336px; height: 336px; border-radius: 48px; overflow: hidden; }
+</style>
+<p>Fitbit Versa 3 / Sense (336 × 336) の目安です. フォントは実機と違います.</p>
+<div class="grid">
+${scenes.map((scene, i) => `<figure><div class="face"><img src="scene-${i}.svg" width="336" height="336"></div><figcaption>${scene.title}</figcaption></figure>`).join("\n")}
+${animations.map((animation, i) => `<figure><div class="face" id="animation-${i}"></div><figcaption>${animation.title}</figcaption></figure>`).join("\n")}
+</div>
+<script>
+const animations = ${JSON.stringify(animations.map((a) => a.frames))};
+animations.forEach((frames, i) => {
+  const element = document.getElementById("animation-" + i);
+  let index = 0;
+  setInterval(() => {
+    element.innerHTML = frames[index];
+    index = (index + 1) % frames.length;
+  }, ${1000 / fps});
+});
+</script>
+</html>
+`;
+fs.writeFileSync(path.join(outDir, "index.html"), html);
+console.log("wrote " + path.join(outDir, "index.html"));
