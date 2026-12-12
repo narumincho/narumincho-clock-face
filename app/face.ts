@@ -107,7 +107,7 @@ export const formatSteps = (steps: number | undefined): string => {
 /** 電池残量バーの位置と大きさ. resources/index.view の batteryBackground の内側 */
 export const batteryBar = {
   x: 96,
-  y: 230,
+  y: 234,
   maxWidth: 144,
   height: 6,
 } as const;

@@ -4,7 +4,7 @@
  *   npm run preview
  *
  * preview/index.html に, いくつかの時刻と電池残量の画面と,
- * 毎正時とゾロ目の演出のアニメーションを書き出す.
+ * 毎正時, ゾロ目の時刻, ゾロ目の日の演出のアニメーションを書き出す.
  * フォントは実機の System-Regular ではなく Inter などで代用するので, 配置や大きさの目安として使う
  */
 import * as fs from "node:fs";
@@ -19,7 +19,11 @@ const view = fs.readFileSync(path.join(root, "resources/index.view"), "utf8");
 const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState }> = [
   {
     title: "ふだん",
-    state: { date: new Date(2026, 11, 12, 18, 36, 12), chargeLevel: 72, charging: false, steps: 8432 },
+    state: { date: new Date(2026, 11, 10, 18, 36, 12), chargeLevel: 72, charging: false, steps: 8432 },
+  },
+  {
+    title: "ゾロ目の日 (12/12)",
+    state: { date: new Date(2026, 11, 12, 14, 52, 40), chargeLevel: 58, charging: false, steps: 6021 },
   },
   {
     title: "電池 30% 以下",
@@ -27,18 +31,30 @@ const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState 
   },
   {
     title: "電池 15% 以下",
-    state: { date: new Date(2026, 11, 10, 7, 5, 48), chargeLevel: 12, charging: false, steps: 0 },
+    state: { date: new Date(2026, 11, 8, 7, 5, 48), chargeLevel: 12, charging: false, steps: 0 },
   },
   {
     title: "充電中",
-    state: { date: new Date(2026, 11, 11, 23, 59, 30), chargeLevel: 45, charging: true, steps: 15620 },
+    state: { date: new Date(2026, 11, 7, 23, 59, 30), chargeLevel: 45, charging: true, steps: 15620 },
   },
 ];
 
 const fps = 20;
 
+/** 演出のアニメーション. 演出の前後に少し止まった画面を入れる */
+export const animations: ReadonlyArray<
+  { readonly title: string; readonly kind: EffectKind; readonly date: Date }
+> = [
+  { title: "毎正時 (13:00)", kind: "hour", date: new Date(2026, 11, 10, 13, 0, 0) },
+  { title: "00:00 花火", kind: "fireworks", date: new Date(2026, 11, 10, 0, 0, 0) },
+  { title: "11:11 虹色の光の粒", kind: "kirakira", date: new Date(2026, 11, 10, 11, 11, 11) },
+  { title: "22:22 2 つの彗星", kind: "orbit", date: new Date(2026, 11, 10, 22, 22, 22) },
+  { title: "月と日が同じ日 (12/12) 紙吹雪", kind: "confetti", date: new Date(2026, 11, 12, 15, 0, 0) },
+  { title: "数字がそろう日 (2/22) 流れ星", kind: "meteor", date: new Date(2027, 1, 22, 15, 0, 0) },
+];
+
 const effectFrames = (kind: EffectKind, date: Date): Array<string> => {
-  const frameCount = Math.ceil(((effectDuration + 600) / 1000) * fps);
+  const frameCount = Math.ceil(((effectDuration(kind) + 600) / 1000) * fps);
   return Array.from({ length: frameCount }, (_, i) =>
     renderFaceSvg(view, {
       date,
@@ -48,10 +64,10 @@ const effectFrames = (kind: EffectKind, date: Date): Array<string> => {
     }));
 };
 
-const animations = [
-  { title: "毎正時 (13:00)", frames: effectFrames("hour", new Date(2026, 11, 12, 13, 0, 0)) },
-  { title: "ゾロ目 (11:11)", frames: effectFrames("zorome", new Date(2026, 11, 12, 11, 11, 11)) },
-];
+const animationFrames = animations.map((animation) => ({
+  title: animation.title,
+  frames: effectFrames(animation.kind, animation.date),
+}));
 
 fs.mkdirSync(outDir, { recursive: true });
 for (const [i, scene] of scenes.entries()) {
@@ -71,10 +87,10 @@ const html = `<!doctype html>
 <p>Fitbit Versa 3 / Sense (336 × 336) の目安です. フォントは実機と違います.</p>
 <div class="grid">
 ${scenes.map((scene, i) => `<figure><div class="face"><img src="scene-${i}.svg" width="336" height="336"></div><figcaption>${scene.title}</figcaption></figure>`).join("\n")}
-${animations.map((animation, i) => `<figure><div class="face" id="animation-${i}"></div><figcaption>${animation.title}</figcaption></figure>`).join("\n")}
+${animationFrames.map((animation, i) => `<figure><div class="face" id="animation-${i}"></div><figcaption>${animation.title}</figcaption></figure>`).join("\n")}
 </div>
 <script>
-const animations = ${JSON.stringify(animations.map((a) => a.frames))};
+const animations = ${JSON.stringify(animationFrames.map((a) => a.frames))};
 animations.forEach((frames, i) => {
   const element = document.getElementById("animation-" + i);
   let index = 0;

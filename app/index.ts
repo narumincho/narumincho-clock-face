@@ -18,13 +18,15 @@ import {
   timeTexts,
 } from "./face";
 import {
-  effectCenter,
+  dateEffectKind,
   effectDuration,
   type EffectFrame,
   effectFrame,
   type EffectKind,
   effectKindAt,
+  gold,
   restFrame,
+  white,
 } from "./effects";
 
 /** コンパニオンから受け取った誕生日を保存するファイル */
@@ -47,8 +49,11 @@ const loadBirthday = (): Birthday => {
 let birthday = loadBirthday();
 
 const yearElement = document.getElementById("year");
-const monthElement = document.getElementById("month");
-const dayElement = document.getElementById("day");
+const monthElement = document.getElementById("month") as TextElement;
+const dayElement = document.getElementById("day") as TextElement;
+const dateSeparatorElements = [0, 1].map(
+  (i) => document.getElementById("dateSeparator" + i) as TextElement,
+);
 const hoursElement = document.getElementById("hours") as TextElement;
 const minutesElement = document.getElementById("minutes") as TextElement;
 const secondsElement = document.getElementById("seconds") as TextElement;
@@ -60,8 +65,8 @@ const lifeYearElement = document.getElementById("lifeYear");
 const ringElements = restFrame.rings.map(
   (_, i) => document.getElementById("effectRing" + i) as ArcElement,
 );
-const sparkleElements = restFrame.sparkles.map(
-  (_, i) => document.getElementById("sparkle" + i) as CircleElement,
+const particleElements = restFrame.particles.map(
+  (_, i) => document.getElementById("particle" + i) as CircleElement,
 );
 
 /** 書き換えが必要なときだけ text を代入して描画の負荷を減らす */
@@ -73,6 +78,22 @@ const setText = (element: Element, text: string): void => {
 
 /** 日付が変わったか調べるための値. 誕生日が変わったときは -1 にして再計算させる */
 let lastDateKey = -1;
+
+/** 今日がゾロ目の日ならその演出. ゾロ目の日は月日を金色にする */
+let todayEffectKind: EffectKind | undefined = undefined;
+
+const dateSeparatorColor = "#aaaaaa";
+
+const applyDateColor = (color: string | undefined): void => {
+  const numberColor = color ?? (todayEffectKind === undefined ? white : gold);
+  monthElement.style.fill = numberColor;
+  dayElement.style.fill = numberColor;
+  for (const element of dateSeparatorElements) {
+    element.style.fill = todayEffectKind === undefined
+      ? dateSeparatorColor
+      : numberColor;
+  }
+};
 
 const updateDate = (today: Date): void => {
   const key = dateKey(today);
@@ -87,6 +108,8 @@ const updateDate = (today: Date): void => {
   dayOfWeekElement.text = texts.dayOfWeek;
   lifeDateElement.text = texts.lifeDate;
   lifeYearElement.text = texts.lifeYear;
+  todayEffectKind = dateEffectKind(today.getMonth() + 1, today.getDate());
+  applyDateColor(undefined);
 };
 
 /** 今日の歩数. 歩数を読む許可 (access_activity) がないときは "--" */
@@ -115,6 +138,7 @@ const applyEffectFrame = (frame: EffectFrame): void => {
   hoursElement.style.fill = frame.timeColor;
   minutesElement.style.fill = frame.timeColor;
   secondsElement.style.fill = frame.timeColor;
+  applyDateColor(frame.dateColor);
   frame.rings.forEach((ring, i) => {
     const element = ringElements[i];
     if (ring.opacity <= 0) {
@@ -122,26 +146,26 @@ const applyEffectFrame = (frame: EffectFrame): void => {
       return;
     }
     element.style.display = "inline";
-    element.x = effectCenter.x - ring.r;
-    element.y = effectCenter.y - ring.r;
+    element.x = ring.cx - ring.r;
+    element.y = ring.cy - ring.r;
     element.width = ring.r * 2;
     element.height = ring.r * 2;
     element.arcWidth = ring.arcWidth;
     element.style.fill = ring.color;
     element.style.opacity = ring.opacity;
   });
-  frame.sparkles.forEach((sparkle, i) => {
-    const element = sparkleElements[i];
-    if (sparkle.opacity <= 0) {
+  frame.particles.forEach((particle, i) => {
+    const element = particleElements[i];
+    if (particle.opacity <= 0 || particle.r <= 0) {
       element.style.display = "none";
       return;
     }
     element.style.display = "inline";
-    element.cx = sparkle.cx;
-    element.cy = sparkle.cy;
-    element.r = sparkle.r;
-    element.style.fill = sparkle.color;
-    element.style.opacity = sparkle.opacity;
+    element.cx = particle.cx;
+    element.cy = particle.cy;
+    element.r = particle.r;
+    element.style.fill = particle.color;
+    element.style.opacity = particle.opacity;
   });
 };
 
@@ -151,7 +175,7 @@ let effectRunning = false;
 
 const effectStep = (): void => {
   const elapsed = Date.now() - effectStartTime;
-  if (elapsed >= effectDuration || !display.on) {
+  if (elapsed >= effectDuration(effectKind) || !display.on) {
     applyEffectFrame(restFrame);
     effectRunning = false;
     return;
@@ -172,22 +196,37 @@ const startEffect = (kind: EffectKind): void => {
 /** 演出を最後に始めた分 (時 * 60 + 分). 画面が消えたら -1 に戻し, 次に点いたときにもう一度見せる */
 let lastEffectMinute = -1;
 
+/** ゾロ目の日の演出を最後に見せた日 (dateKey). その日に初めて画面を見たときに 1 回見せる */
+let lastDateEffectKey = -1;
+
 const startEffectIfNeeded = (now: Date): void => {
   const hours = now.getHours();
   const minutes = now.getMinutes();
-  const kind = effectKindAt(hours, minutes);
-  if (kind === undefined) {
-    return;
-  }
+  const kind = effectKindAt(hours, minutes, todayEffectKind);
   const minuteKey = hours * 60 + minutes;
-  if (minuteKey !== lastEffectMinute) {
+  if (kind !== undefined && minuteKey !== lastEffectMinute) {
     lastEffectMinute = minuteKey;
+    if (kind === todayEffectKind) {
+      lastDateEffectKey = lastDateKey;
+    }
     startEffect(kind);
     return;
   }
   // 11:11:11 や 22:22:22 のように秒までそろったときにもう一度
-  if (kind === "zorome" && now.getSeconds() === minutes && minutes !== 0) {
+  if (
+    hours === minutes && minutes !== 0 && kind !== undefined &&
+    now.getSeconds() === minutes
+  ) {
     startEffect(kind);
+    return;
+  }
+  // ゾロ目の日に初めて画面を見たとき (ほかの演出が終わってから)
+  if (
+    todayEffectKind !== undefined && lastDateEffectKey !== lastDateKey &&
+    !effectRunning
+  ) {
+    lastDateEffectKey = lastDateKey;
+    startEffect(todayEffectKind);
   }
 };
 

@@ -12,11 +12,13 @@ import {
   timeTexts,
 } from "../app/face.ts";
 import {
-  effectCenter,
+  dateEffectKind,
   type EffectFrame,
   effectFrame,
   type EffectKind,
+  gold,
   restFrame,
+  white,
 } from "../app/effects.ts";
 
 /** Versa 3 / Sense の画面の大きさ */
@@ -66,6 +68,11 @@ const parseXml = (source: string): XmlNode => {
 
 /** "50%+30" のような Fitbit の座標の式を数値にする */
 const evaluateLength = (value: string): number => {
+  // 演出の計算結果は 5e-16 のような指数表記になることがある
+  const plain = Number(value);
+  if (value.trim() !== "" && Number.isFinite(plain)) {
+    return plain;
+  }
   const match = value.match(/^\s*(-?[\d.]+)(%?)\s*(?:([+-])\s*([\d.]+))?\s*$/);
   if (match === null) {
     throw new Error("座標の式を読めません: " + value);
@@ -187,6 +194,22 @@ export const faceOverrides = (state: FaceState): Overrides => {
       attributes: { fill: frame.timeColor },
     });
   }
+  // ゾロ目の日は月日を金色にする (app/index.ts の applyDateColor と同じ)
+  const zoromeDay =
+    dateEffectKind(state.date.getMonth() + 1, state.date.getDate()) !==
+      undefined;
+  const dateColor = frame.dateColor ?? (zoromeDay ? gold : white);
+  for (const id of ["month", "day"]) {
+    overrides.set(id, {
+      text: overrides.get(id)?.text,
+      attributes: { fill: dateColor },
+    });
+  }
+  if (zoromeDay) {
+    for (const id of ["dateSeparator0", "dateSeparator1"]) {
+      overrides.set(id, { attributes: { fill: dateColor } });
+    }
+  }
   overrides.set("battery", {
     attributes: {
       width: batteryBarWidth(state.chargeLevel).toString(),
@@ -197,8 +220,8 @@ export const faceOverrides = (state: FaceState): Overrides => {
     overrides.set("effectRing" + i, {
       attributes: ring.opacity <= 0 ? { display: "none" } : {
         display: "inline",
-        x: (effectCenter.x - ring.r).toString(),
-        y: (effectCenter.y - ring.r).toString(),
+        x: (ring.cx - ring.r).toString(),
+        y: (ring.cy - ring.r).toString(),
         width: (ring.r * 2).toString(),
         height: (ring.r * 2).toString(),
         "arc-width": ring.arcWidth.toString(),
@@ -207,16 +230,18 @@ export const faceOverrides = (state: FaceState): Overrides => {
       },
     });
   });
-  frame.sparkles.forEach((sparkle, i) => {
-    overrides.set("sparkle" + i, {
-      attributes: sparkle.opacity <= 0 ? { display: "none" } : {
-        display: "inline",
-        cx: sparkle.cx.toString(),
-        cy: sparkle.cy.toString(),
-        r: sparkle.r.toString(),
-        fill: sparkle.color,
-        opacity: sparkle.opacity.toString(),
-      },
+  frame.particles.forEach((particle, i) => {
+    overrides.set("particle" + i, {
+      attributes: particle.opacity <= 0 || particle.r <= 0
+        ? { display: "none" }
+        : {
+          display: "inline",
+          cx: particle.cx.toString(),
+          cy: particle.cy.toString(),
+          r: particle.r.toString(),
+          fill: particle.color,
+          opacity: particle.opacity.toString(),
+        },
     });
   });
   return overrides;
