@@ -154,7 +154,7 @@
     font-size="22"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="30"
+    text-length="6"
   >
     lDate
   </text>
@@ -175,12 +175,11 @@
     font-size="20"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="5"
+    text-length="6"
   >
     lYear
   </text>
   <text
-    id="lifeYear"
     x="50%+30"
     y="300"
     fill="#fcba03"
