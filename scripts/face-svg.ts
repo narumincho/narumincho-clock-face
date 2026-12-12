@@ -18,6 +18,7 @@ import {
   gold,
   isZoromeDay,
   restFrame,
+  timeCenter,
   white,
 } from "../app/effects.ts";
 
@@ -131,21 +132,43 @@ const renderNode = (node: XmlNode, overrides: Overrides): string => {
     }
   }
 
+  const opacity = attributes.get("opacity") ?? "1";
+
   if (node.tag === "arc") {
-    // 360 度の arc だけに対応. 外側の大きさが width/height で, 内側へ arc-width の太さ
+    // 外側の大きさが width/height で, 内側へ arc-width の太さ.
+    // 角度は 12 時の方向が 0 度で時計回り
     const width = numbers.get("width") ?? 0;
     const arcWidth = numbers.get("arc-width") ?? 0;
     const cx = (numbers.get("x") ?? 0) + width / 2;
     const cy = (numbers.get("y") ?? 0) + (numbers.get("height") ?? 0) / 2;
-    const opacity = attributes.get("opacity") ?? "1";
-    return `<circle cx="${cx}" cy="${cy}" r="${
-      Math.max(0, width / 2 - arcWidth / 2)
-    }" fill="none" stroke="${attributes.get("fill")}" stroke-width="${arcWidth}" opacity="${opacity}"/>`;
+    const r = Math.max(0, width / 2 - arcWidth / 2);
+    const stroke = `fill="none" stroke="${attributes.get("fill")}" stroke-width="${arcWidth}" opacity="${opacity}"`;
+    const sweep = Number(attributes.get("sweep-angle") ?? "360");
+    if (Math.abs(sweep) >= 360) {
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" ${stroke}/>`;
+    }
+    const start = Number(attributes.get("start-angle") ?? "0");
+    const point = (deg: number): string => {
+      const rad = (deg * Math.PI) / 180;
+      return `${cx + r * Math.sin(rad)} ${cy - r * Math.cos(rad)}`;
+    };
+    return `<path d="M ${point(start)} A ${r} ${r} 0 ${
+      Math.abs(sweep) > 180 ? 1 : 0
+    } ${sweep >= 0 ? 1 : 0} ${point(start + sweep)}" ${stroke}/>`;
+  }
+
+  if (node.tag === "line") {
+    // Fitbit の line は fill が線の色
+    return `<line x1="${numbers.get("x1")}" y1="${numbers.get("y1")}" x2="${
+      numbers.get("x2")
+    }" y2="${numbers.get("y2")}" stroke="${attributes.get("fill")}" stroke-width="${
+      attributes.get("stroke-width") ?? "1"
+    }" stroke-linecap="round" opacity="${opacity}"/>`;
   }
 
   const outputAttributes: Array<string> = [];
   for (const [key, value] of attributes) {
-    if (key === "text-length" || key === "id") {
+    if (key === "text-length" || key === "id" || key === "display") {
       continue;
     }
     if (key === "font-family") {
@@ -214,17 +237,64 @@ export const faceOverrides = (state: FaceState): Overrides => {
       fill: batteryColor(state.chargeLevel, state.charging),
     },
   });
-  frame.rings.forEach((ring, i) => {
-    overrides.set("effectRing" + i, {
-      attributes: ring.opacity <= 0 ? { display: "none" } : {
+  // 時刻のまとまり (app/index.ts の groupTransform と同じ順番: 移動 → 回転 → 拡大)
+  overrides.set("timeGroup", {
+    attributes: {
+      transform: `translate(${timeCenter.x + frame.time.dx},${
+        timeCenter.y + frame.time.dy
+      }) rotate(${frame.time.rotate}) scale(${frame.time.scaleX},${frame.time.scaleY})`,
+    },
+  });
+  overrides.set("flash", {
+    attributes: frame.flash.opacity <= 0 ? { display: "none" } : {
+      display: "inline",
+      fill: frame.flash.color,
+      opacity: frame.flash.opacity.toString(),
+    },
+  });
+  frame.blocks.forEach((block, i) => {
+    overrides.set("block" + i, {
+      attributes: block.opacity <= 0 || block.width <= 0 || block.height <= 0
+        ? { display: "none" }
+        : {
+          display: "inline",
+          x: block.x.toString(),
+          y: block.y.toString(),
+          width: block.width.toString(),
+          height: block.height.toString(),
+          fill: block.color,
+          opacity: block.opacity.toString(),
+        },
+    });
+  });
+  frame.arcs.forEach((arc, i) => {
+    const outer = arc.r + arc.arcWidth / 2;
+    overrides.set("effectArc" + i, {
+      attributes: arc.opacity <= 0 || arc.r <= 0 ? { display: "none" } : {
         display: "inline",
-        x: (ring.cx - ring.r).toString(),
-        y: (ring.cy - ring.r).toString(),
-        width: (ring.r * 2).toString(),
-        height: (ring.r * 2).toString(),
-        "arc-width": ring.arcWidth.toString(),
-        fill: ring.color,
-        opacity: ring.opacity.toString(),
+        x: (arc.cx - outer).toString(),
+        y: (arc.cy - outer).toString(),
+        width: (outer * 2).toString(),
+        height: (outer * 2).toString(),
+        "arc-width": arc.arcWidth.toString(),
+        "start-angle": arc.startAngle.toString(),
+        "sweep-angle": arc.sweepAngle.toString(),
+        fill: arc.color,
+        opacity: arc.opacity.toString(),
+      },
+    });
+  });
+  frame.lines.forEach((line, i) => {
+    overrides.set("line" + i, {
+      attributes: line.opacity <= 0 || line.width <= 0 ? { display: "none" } : {
+        display: "inline",
+        x1: line.x1.toString(),
+        y1: line.y1.toString(),
+        x2: line.x2.toString(),
+        y2: line.y2.toString(),
+        "stroke-width": line.width.toString(),
+        fill: line.color,
+        opacity: line.opacity.toString(),
       },
     });
   });

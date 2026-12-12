@@ -1,8 +1,26 @@
 <svg viewport-fill="black">
-  <!-- 毎正時とゾロ目の演出 (app/effects.ts). 数字の後ろに描くために先に置く -->
-  <arc id="effectRing0" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
-  <arc id="effectRing1" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
-  <arc id="effectRing2" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <!-- 毎時とゾロ目の演出 (app/effects.ts). 数字の後ろに描くために先に置く -->
+  <rect id="flash" x="0" y="0" width="100%" height="100%" fill="white" display="none" />
+  <rect id="block0" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block1" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block2" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block3" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <arc id="effectArc0" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc1" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc2" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc3" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <line id="line0" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line1" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line2" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line3" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line4" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line5" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line6" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line7" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line8" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line9" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line10" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line11" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
   <circle id="particle0" cx="168" cy="180" r="0" fill="white" display="none" />
   <circle id="particle1" cx="168" cy="180" r="0" fill="white" display="none" />
   <circle id="particle2" cx="168" cy="180" r="0" fill="white" display="none" />
@@ -102,9 +120,12 @@
     da
   </text>
   <!-- 時刻 (時:分:秒 を 1 行に並べる) -->
+  <!-- 演出で動かしたり拡大・回転したりするまとまり. 中心は (168, 180) -->
+  <g id="timeGroup" transform="translate(168,180)">
+  <g transform="translate(-168,-180)">
   <text
     id="hours"
-    x="50%-100"
+    x="68"
     y="212"
     fill="white"
     font-size="86"
@@ -115,7 +136,7 @@
     ho
   </text>
   <text
-    x="50%-34"
+    x="134"
     y="196"
     fill="#aaaaaa"
     font-size="36"
@@ -127,7 +148,7 @@
   </text>
   <text
     id="minutes"
-    x="50%+32"
+    x="200"
     y="212"
     fill="white"
     font-size="86"
@@ -138,7 +159,7 @@
     mi
   </text>
   <text
-    x="50%+96"
+    x="264"
     y="202"
     fill="#aaaaaa"
     font-size="28"
@@ -150,7 +171,7 @@
   </text>
   <text
     id="seconds"
-    x="50%+128"
+    x="296"
     y="212"
     fill="white"
     font-size="40"
@@ -160,6 +181,8 @@
   >
     se
   </text>
+  </g>
+  </g>
   <!-- 電池残量 (位置と幅は app/face.ts の batteryBar と合わせる) -->
   <rect
     id="batteryBackground"

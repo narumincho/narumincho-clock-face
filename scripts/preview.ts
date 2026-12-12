@@ -4,7 +4,7 @@
  *   npm run preview
  *
  * preview/index.html に, いくつかの時刻と電池残量の画面と,
- * 毎正時, ゾロ目の時刻, ゾロ目の日の演出のアニメーションを書き出す.
+ * 毎時 (24 通り), ゾロ目の時刻, ゾロ目の日の演出のアニメーションを書き出す.
  * フォントは実機の System-Regular ではなく Inter などで代用するので, 配置や大きさの目安として使う
  */
 import * as fs from "node:fs";
@@ -12,7 +12,8 @@ import * as path from "node:path";
 import {
   type Effect,
   effectDuration,
-  hourPalette,
+  hourStyle,
+  hourStyleNames,
 } from "../app/effects.ts";
 import { type FaceState, renderFaceSvg } from "./face-svg.ts";
 
@@ -45,14 +46,12 @@ const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState 
 
 const fps = 15;
 
-const styleNames = ["輪と星", "光の粒", "2 つの彗星", "花火", "流れ星", "らせん"];
-
-/** 演出のアニメーション. 毎時は 24 通りのうち 6 時間ぶん (動きが全部違うもの) を載せる */
+/** 演出のアニメーション. 毎時は 24 時間ぶん全部 */
 export const animations: ReadonlyArray<
   { readonly title: string; readonly effect: Effect; readonly date: Date }
 > = [
-  ...[6, 13, 20, 3, 10, 17].map((hour) => ({
-    title: `${hour}:00 ${styleNames[hour % 6]} (${hourPalette(hour).name}の色)`,
+  ...Array.from({ length: 24 }, (_, hour) => ({
+    title: `${hour}:00 ${hourStyleNames[hourStyle(hour)]}`,
     effect: { type: "hour", hour } as const,
     date: new Date(2026, 11, 10, hour, 0, 0),
   })),

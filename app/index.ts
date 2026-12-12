@@ -25,6 +25,7 @@ import {
   gold,
   isZoromeDay,
   restFrame,
+  timeCenter,
   white,
   zoromeEffectAt,
 } from "./effects";
@@ -62,8 +63,16 @@ const batteryElement = document.getElementById("battery") as RectElement;
 const stepsElement = document.getElementById("steps");
 const lifeDateElement = document.getElementById("lifeDate");
 const lifeYearElement = document.getElementById("lifeYear");
-const ringElements = restFrame.rings.map(
-  (_, i) => document.getElementById("effectRing" + i) as ArcElement,
+const timeGroupElement = document.getElementById("timeGroup") as GroupElement;
+const flashElement = document.getElementById("flash") as RectElement;
+const blockElements = restFrame.blocks.map(
+  (_, i) => document.getElementById("block" + i) as RectElement,
+);
+const arcElements = restFrame.arcs.map(
+  (_, i) => document.getElementById("effectArc" + i) as ArcElement,
+);
+const lineElements = restFrame.lines.map(
+  (_, i) => document.getElementById("line" + i) as LineElement,
 );
 const particleElements = restFrame.particles.map(
   (_, i) => document.getElementById("particle" + i) as CircleElement,
@@ -130,40 +139,89 @@ const updateBattery = (): void => {
   );
 };
 
-/* ---------- 毎正時とゾロ目の演出 ---------- */
+/* ---------- 毎時とゾロ目の演出 ---------- */
+
+/**
+ * 見えるかどうかを切り替える. 見えないものは何もしない (毎フレーム呼ぶので負荷を減らす)
+ * 戻り値は見えるかどうか
+ */
+const setVisible = (element: GraphicsElement, visible: boolean): boolean => {
+  const display = visible ? "inline" : "none";
+  if (element.style.display !== display) {
+    element.style.display = display;
+  }
+  return visible;
+};
 
 const applyEffectFrame = (frame: EffectFrame): void => {
   hoursElement.style.fill = frame.timeColor;
   minutesElement.style.fill = frame.timeColor;
   secondsElement.style.fill = frame.timeColor;
   applyDateColor(frame.dateColor);
-  frame.rings.forEach((ring, i) => {
-    const element = ringElements[i];
-    if (ring.opacity <= 0) {
-      element.style.display = "none";
-      return;
+
+  const transform = timeGroupElement.groupTransform;
+  if (transform !== undefined) {
+    transform.translate.x = timeCenter.x + frame.time.dx;
+    transform.translate.y = timeCenter.y + frame.time.dy;
+    transform.scale.x = frame.time.scaleX;
+    transform.scale.y = frame.time.scaleY;
+    transform.rotate.angle = frame.time.rotate;
+  }
+
+  if (setVisible(flashElement, frame.flash.opacity > 0)) {
+    flashElement.style.fill = frame.flash.color;
+    flashElement.style.opacity = frame.flash.opacity;
+  }
+  frame.blocks.forEach((block, i) => {
+    const element = blockElements[i];
+    if (
+      setVisible(element, block.opacity > 0 && block.width > 0 && block.height > 0)
+    ) {
+      element.x = block.x;
+      element.y = block.y;
+      element.width = block.width;
+      element.height = block.height;
+      element.style.fill = block.color;
+      element.style.opacity = block.opacity;
     }
-    element.style.display = "inline";
-    element.x = ring.cx - ring.r;
-    element.y = ring.cy - ring.r;
-    element.width = ring.r * 2;
-    element.height = ring.r * 2;
-    element.arcWidth = ring.arcWidth;
-    element.style.fill = ring.color;
-    element.style.opacity = ring.opacity;
+  });
+  frame.arcs.forEach((arc, i) => {
+    const element = arcElements[i];
+    if (setVisible(element, arc.opacity > 0 && arc.r > 0)) {
+      // Fitbit の arc は外側の四角で位置を決め, 線は内側に向かって太くなる
+      const outer = arc.r + arc.arcWidth / 2;
+      element.x = arc.cx - outer;
+      element.y = arc.cy - outer;
+      element.width = outer * 2;
+      element.height = outer * 2;
+      element.arcWidth = arc.arcWidth;
+      element.startAngle = arc.startAngle;
+      element.sweepAngle = arc.sweepAngle;
+      element.style.fill = arc.color;
+      element.style.opacity = arc.opacity;
+    }
+  });
+  frame.lines.forEach((line, i) => {
+    const element = lineElements[i];
+    if (setVisible(element, line.opacity > 0 && line.width > 0)) {
+      element.x1 = line.x1;
+      element.y1 = line.y1;
+      element.x2 = line.x2;
+      element.y2 = line.y2;
+      element.style.strokeWidth = line.width;
+      element.style.fill = line.color;
+      element.style.opacity = line.opacity;
+    }
   });
   frame.particles.forEach((particle, i) => {
     const element = particleElements[i];
-    if (particle.opacity <= 0 || particle.r <= 0) {
-      element.style.display = "none";
-      return;
+    if (setVisible(element, particle.opacity > 0 && particle.r > 0)) {
+      element.cx = particle.cx;
+      element.cy = particle.cy;
+      element.r = particle.r;
+      element.style.fill = particle.color;
+      element.style.opacity = particle.opacity;
     }
-    element.style.display = "inline";
-    element.cx = particle.cx;
-    element.cy = particle.cy;
-    element.r = particle.r;
-    element.style.fill = particle.color;
-    element.style.opacity = particle.opacity;
   });
 };
 
