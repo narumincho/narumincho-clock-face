@@ -8,6 +8,7 @@ import {
   type Birthday,
   dateTexts,
   defaultBirthday,
+  formatSteps,
   timeTexts,
 } from "../app/face.ts";
 import {
@@ -159,6 +160,8 @@ export type FaceState = {
   readonly date: Date;
   readonly chargeLevel: number;
   readonly charging: boolean;
+  /** 今日の歩数. 省略すると 8432 歩 */
+  readonly steps?: number;
   readonly birthday?: Birthday;
   readonly effect?: { readonly kind: EffectKind; readonly elapsed: number };
 };
@@ -174,6 +177,7 @@ export const faceOverrides = (state: FaceState): Overrides => {
   const frame: EffectFrame = state.effect === undefined
     ? restFrame
     : effectFrame(state.effect.kind, state.effect.elapsed);
+  overrides.set("steps", { text: formatSteps(state.steps ?? 8432) });
   for (const [id, text] of Object.entries({ ...dates, ...times })) {
     overrides.set(id, { text });
   }

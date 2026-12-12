@@ -19,19 +19,19 @@ const view = fs.readFileSync(path.join(root, "resources/index.view"), "utf8");
 const scenes: ReadonlyArray<{ readonly title: string; readonly state: FaceState }> = [
   {
     title: "ふだん",
-    state: { date: new Date(2026, 11, 12, 18, 36, 12), chargeLevel: 72, charging: false },
+    state: { date: new Date(2026, 11, 12, 18, 36, 12), chargeLevel: 72, charging: false, steps: 8432 },
   },
   {
     title: "電池 30% 以下",
-    state: { date: new Date(2026, 11, 9, 9, 41, 3), chargeLevel: 24, charging: false },
+    state: { date: new Date(2026, 11, 9, 9, 41, 3), chargeLevel: 24, charging: false, steps: 1203 },
   },
   {
     title: "電池 15% 以下",
-    state: { date: new Date(2026, 11, 10, 7, 5, 48), chargeLevel: 12, charging: false },
+    state: { date: new Date(2026, 11, 10, 7, 5, 48), chargeLevel: 12, charging: false, steps: 0 },
   },
   {
     title: "充電中",
-    state: { date: new Date(2026, 11, 11, 23, 59, 30), chargeLevel: 45, charging: true },
+    state: { date: new Date(2026, 11, 11, 23, 59, 30), chargeLevel: 45, charging: true, steps: 15620 },
   },
 ];
 

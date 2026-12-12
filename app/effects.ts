@@ -18,7 +18,7 @@ export const ringCount = 3;
 export const sparkleCount = 12;
 
 /** 演出の中心 (時刻の数字の中央あたり) */
-export const effectCenter = { x: 168, y: 176 } as const;
+export const effectCenter = { x: 168, y: 180 } as const;
 
 /** その分が演出の対象かどうか. 00:00 はゾロ目を優先する */
 export const effectKindAt = (

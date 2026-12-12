@@ -88,10 +88,26 @@ export const timeTexts = (now: Date): TimeTexts => ({
   seconds: format2Digit(now.getSeconds()),
 });
 
+/** 歩数を 3 桁ごとにカンマで区切る. 取得できないときは "--" */
+export const formatSteps = (steps: number | undefined): string => {
+  if (steps === undefined) {
+    return "--";
+  }
+  const digits = Math.floor(steps).toString();
+  let result = "";
+  for (let i = 0; i < digits.length; i++) {
+    if (i > 0 && (digits.length - i) % 3 === 0) {
+      result += ",";
+    }
+    result += digits[i];
+  }
+  return result;
+};
+
 /** 電池残量バーの位置と大きさ. resources/index.view の batteryBackground の内側 */
 export const batteryBar = {
   x: 96,
-  y: 260,
+  y: 230,
   maxWidth: 144,
   height: 6,
 } as const;

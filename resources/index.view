@@ -19,7 +19,7 @@
   <text
     id="dayOfWeek"
     x="50%"
-    y="60"
+    y="64"
     fill="white"
     font-size="32"
     font-family="System-Regular"
@@ -32,7 +32,7 @@
   <text
     id="year"
     x="50%-76"
-    y="106"
+    y="112"
     fill="white"
     font-size="36"
     font-family="System-Regular"
@@ -43,7 +43,7 @@
   </text>
   <text
     x="50%-18"
-    y="99"
+    y="105"
     fill="#aaaaaa"
     font-size="24"
     font-family="System-Regular"
@@ -55,7 +55,7 @@
   <text
     id="month"
     x="50%+20"
-    y="106"
+    y="112"
     fill="white"
     font-size="38"
     font-family="System-Regular"
@@ -66,7 +66,7 @@
   </text>
   <text
     x="50%+56"
-    y="99"
+    y="105"
     fill="#aaaaaa"
     font-size="24"
     font-family="System-Regular"
@@ -78,7 +78,7 @@
   <text
     id="day"
     x="50%+92"
-    y="106"
+    y="112"
     fill="white"
     font-size="38"
     font-family="System-Regular"
@@ -87,13 +87,13 @@
   >
     da
   </text>
-  <!-- 時刻 -->
+  <!-- 時刻 (時:分:秒 を 1 行に並べる) -->
   <text
     id="hours"
-    x="50%-76"
+    x="50%-100"
     y="212"
     fill="white"
-    font-size="112"
+    font-size="86"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="2"
@@ -101,10 +101,10 @@
     ho
   </text>
   <text
-    x="50%"
+    x="50%-34"
     y="196"
     fill="#aaaaaa"
-    font-size="48"
+    font-size="36"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="1"
@@ -113,10 +113,10 @@
   </text>
   <text
     id="minutes"
-    x="50%+76"
+    x="50%+32"
     y="212"
     fill="white"
-    font-size="112"
+    font-size="86"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="2"
@@ -124,22 +124,33 @@
     mi
   </text>
   <text
+    x="50%+96"
+    y="202"
+    fill="#aaaaaa"
+    font-size="28"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="1"
+  >
+    :
+  </text>
+  <text
     id="seconds"
-    x="50%"
-    y="246"
+    x="50%+128"
+    y="212"
     fill="white"
-    font-size="42"
+    font-size="40"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="2"
   >
     se
   </text>
-  <!-- 電池残量 (幅は app/face.ts の batteryBar と合わせる) -->
+  <!-- 電池残量 (位置と幅は app/face.ts の batteryBar と合わせる) -->
   <rect
     id="batteryBackground"
     x="94"
-    y="258"
+    y="228"
     width="148"
     height="10"
     fill="#333333"
@@ -147,16 +158,39 @@
   <rect
     id="battery"
     x="96"
-    y="260"
+    y="230"
     width="144"
     height="6"
     fill="limegreen"
   />
+  <!-- 今日の歩数 -->
+  <text
+    id="steps"
+    x="50%+6"
+    y="264"
+    fill="#4fc3f7"
+    font-size="26"
+    font-family="System-Regular"
+    text-anchor="end"
+    text-length="7"
+  >
+    steps
+  </text>
+  <text
+    x="50%+12"
+    y="264"
+    fill="#4fc3f7"
+    font-size="20"
+    font-family="System-Regular"
+    text-anchor="start"
+  >
+    paŝoj
+  </text>
   <!-- 生まれてからの日数と年数 -->
   <text
     id="lifeDate"
     x="50%+6"
-    y="296"
+    y="292"
     fill="#fcba03"
     font-size="26"
     font-family="System-Regular"
@@ -167,7 +201,7 @@
   </text>
   <text
     x="50%+12"
-    y="296"
+    y="292"
     fill="#fcba03"
     font-size="20"
     font-family="System-Regular"
@@ -178,7 +212,7 @@
   <text
     id="lifeYear"
     x="50%+6"
-    y="322"
+    y="316"
     fill="#fcba03"
     font-size="24"
     font-family="System-Regular"
@@ -189,7 +223,7 @@
   </text>
   <text
     x="50%+12"
-    y="322"
+    y="316"
     fill="#fcba03"
     font-size="20"
     font-family="System-Regular"

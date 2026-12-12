@@ -4,6 +4,8 @@ import { display } from "display";
 import * as fs from "fs";
 import { peerSocket } from "messaging";
 import { battery, charger } from "power";
+import { me as appbit } from "appbit";
+import { today } from "user-activity";
 import {
   batteryBarWidth,
   batteryColor,
@@ -11,6 +13,7 @@ import {
   dateKey,
   dateTexts,
   defaultBirthday,
+  formatSteps,
   isValidBirthday,
   timeTexts,
 } from "./face";
@@ -51,6 +54,7 @@ const minutesElement = document.getElementById("minutes") as TextElement;
 const secondsElement = document.getElementById("seconds") as TextElement;
 const dayOfWeekElement = document.getElementById("dayOfWeek");
 const batteryElement = document.getElementById("battery") as RectElement;
+const stepsElement = document.getElementById("steps");
 const lifeDateElement = document.getElementById("lifeDate");
 const lifeYearElement = document.getElementById("lifeYear");
 const ringElements = restFrame.rings.map(
@@ -83,6 +87,18 @@ const updateDate = (today: Date): void => {
   dayOfWeekElement.text = texts.dayOfWeek;
   lifeDateElement.text = texts.lifeDate;
   lifeYearElement.text = texts.lifeYear;
+};
+
+/** 今日の歩数. 歩数を読む許可 (access_activity) がないときは "--" */
+const updateSteps = (): void => {
+  setText(
+    stepsElement,
+    formatSteps(
+      appbit.permissions.granted("access_activity")
+        ? today.adjusted.steps
+        : undefined,
+    ),
+  );
 };
 
 const updateBattery = (): void => {
@@ -183,6 +199,7 @@ const updateTime = (now: Date): void => {
   setText(minutesElement, texts.minutes);
   setText(secondsElement, texts.seconds);
   updateDate(now);
+  updateSteps();
   startEffectIfNeeded(now);
 };
 
