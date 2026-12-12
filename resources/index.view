@@ -1,22 +1,70 @@
 <svg viewport-fill="black">
+  <!-- 毎時とゾロ目の演出 (app/effects.ts). 数字の後ろに描くために先に置く -->
+  <rect id="flash" x="0" y="0" width="100%" height="100%" fill="white" display="none" />
+  <rect id="block0" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block1" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block2" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <rect id="block3" x="0" y="0" width="0" height="0" fill="white" display="none" />
+  <arc id="effectArc0" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc1" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc2" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <arc id="effectArc3" x="0" y="0" width="0" height="0" arc-width="0" start-angle="0" sweep-angle="360" fill="white" display="none" />
+  <line id="line0" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line1" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line2" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line3" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line4" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line5" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line6" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line7" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line8" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line9" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line10" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <line id="line11" x1="0" y1="0" x2="0" y2="0" stroke-width="1" fill="white" display="none" />
+  <circle id="particle0" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle1" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle2" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle3" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle4" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle5" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle6" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle7" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle8" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle9" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle10" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle11" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle12" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle13" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle14" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle15" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle16" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle17" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle18" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle19" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle20" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle21" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle22" cx="168" cy="180" r="0" fill="white" display="none" />
+  <circle id="particle23" cx="168" cy="180" r="0" fill="white" display="none" />
+  <!-- 曜日 -->
   <text
     id="dayOfWeek"
     x="50%"
-    y="50%-90"
+    y="64"
     fill="white"
-    font-size="28"
+    font-size="32"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="9"
   >
     dayOfWeek
   </text>
+  <!-- 年月日 -->
   <text
     id="year"
-    x="50%-64"
-    y="50%-40"
+    x="50%-76"
+    y="112"
     fill="white"
-    font-size="30"
+    font-size="36"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="4"
@@ -24,10 +72,11 @@
     year
   </text>
   <text
-    x="50%-24"
-    y="50%-40"
-    fill="#cccccc"
-    font-size="20"
+    id="dateSeparator0"
+    x="50%-18"
+    y="105"
+    fill="#aaaaaa"
+    font-size="24"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="1"
@@ -36,21 +85,22 @@
   </text>
   <text
     id="month"
-    x="50%"
-    y="50%-40"
+    x="50%+20"
+    y="112"
     fill="white"
-    font-size="32"
+    font-size="38"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="4"
+    text-length="2"
   >
     mo
   </text>
   <text
-    x="50%+24"
-    y="50%-40"
-    fill="#cccccc"
-    font-size="20"
+    id="dateSeparator1"
+    x="50%+56"
+    y="105"
+    fill="#aaaaaa"
+    font-size="24"
     font-family="System-Regular"
     text-anchor="middle"
     text-length="1"
@@ -59,133 +109,162 @@
   </text>
   <text
     id="day"
-    x="50%+48"
-    y="50%-40"
+    x="50%+92"
+    y="112"
     fill="white"
-    font-size="32"
+    font-size="38"
     font-family="System-Regular"
     text-anchor="middle"
-    text-length="4"
+    text-length="2"
   >
     da
   </text>
-  <g transform="translate(0, 24)">
-    <!-- time -->
-    <text
-      id="hours"
-      x="50%-90"
-      y="50%+32"
-      fill="white"
-      font-size="78"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      ho
-    </text>
-    <text
-      x="50%-44"
-      y="50%+16"
-      fill="#cccccc"
-      font-size="32"
-      font-family="System-Regular"
-      text-anchor="middle"
-    >
-      :
-    </text>
-    <text
-      id="minutes"
-      x="50%"
-      y="50%+32"
-      fill="white"
-      font-size="78"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      mi
-    </text>
-    <text
-      x="50%+44"
-      y="50%+24"
-      fill="#cccccc"
-      font-size="32"
-      font-family="System-Regular"
-      text-anchor="middle"
-    >
-      :
-    </text>
-    <text
-      id="seconds"
-      x="50%+76"
-      y="50%+32"
-      fill="white"
-      font-size="48"
-      font-family="System-Regular"
-      text-anchor="middle"
-      text-length="2"
-    >
-      se
-    </text>
+  <!-- 時刻 (時:分:秒 を 1 行に並べる) -->
+  <!-- 演出で動かしたり拡大・回転したりするまとまり. 中心は (168, 180) -->
+  <g id="timeGroup" transform="translate(168,180)">
+  <g transform="translate(-168,-180)">
+  <text
+    id="hours"
+    x="68"
+    y="212"
+    fill="white"
+    font-size="86"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    ho
+  </text>
+  <text
+    x="134"
+    y="196"
+    fill="#aaaaaa"
+    font-size="36"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="1"
+  >
+    :
+  </text>
+  <text
+    id="minutes"
+    x="200"
+    y="212"
+    fill="white"
+    font-size="86"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    mi
+  </text>
+  <text
+    x="264"
+    y="202"
+    fill="#aaaaaa"
+    font-size="28"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="1"
+  >
+    :
+  </text>
+  <text
+    id="seconds"
+    x="296"
+    y="212"
+    fill="white"
+    font-size="40"
+    font-family="System-Regular"
+    text-anchor="middle"
+    text-length="2"
+  >
+    se
+  </text>
   </g>
-  <!-- battery -->
+  </g>
+  <!-- 電池残量 (位置と幅は app/face.ts の batteryBar と合わせる) -->
   <rect
     id="batteryBackground"
-    x="290"
-    y="50"
-    width="16"
-    height="250"
+    x="94"
+    y="232"
+    width="148"
+    height="10"
     fill="#333333"
   />
   <rect
     id="battery"
-    x="292"
-    y="52"
-    width="12"
-    height="246"
-    fill="green"
+    x="96"
+    y="234"
+    width="144"
+    height="6"
+    fill="limegreen"
   />
-  <!-- from birthday -->
+  <!-- 今日の歩数 -->
+  <text
+    id="steps"
+    x="50%+6"
+    y="270"
+    fill="#4fc3f7"
+    font-size="26"
+    font-family="System-Regular"
+    text-anchor="end"
+    text-length="7"
+  >
+    steps
+  </text>
+  <text
+    x="50%+12"
+    y="270"
+    fill="#4fc3f7"
+    font-size="20"
+    font-family="System-Regular"
+    text-anchor="start"
+  >
+    paŝoj
+  </text>
+  <!-- 生まれてからの日数と年数 (横に並べる) -->
   <text
     id="lifeDate"
-    x="50%"
-    y="280"
+    x="50%-54"
+    y="304"
     fill="#fcba03"
-    font-size="22"
+    font-size="24"
     font-family="System-Regular"
-    text-anchor="middle"
-    text-length="30"
+    text-anchor="end"
+    text-length="6"
   >
     lDate
   </text>
   <text
-    x="50%+30"
-    y="280"
+    x="50%-50"
+    y="304"
     fill="#fcba03"
-    font-size="16"
+    font-size="18"
     font-family="System-Regular"
+    text-anchor="start"
   >
     tagoj
   </text>
   <text
     id="lifeYear"
-    x="50%"
-    y="300"
+    x="50%+74"
+    y="304"
     fill="#fcba03"
-    font-size="20"
+    font-size="24"
     font-family="System-Regular"
-    text-anchor="middle"
-    text-length="5"
+    text-anchor="end"
+    text-length="6"
   >
     lYear
   </text>
   <text
-    id="lifeYear"
-    x="50%+30"
-    y="300"
+    x="50%+78"
+    y="304"
     fill="#fcba03"
-    font-size="16"
+    font-size="18"
     font-family="System-Regular"
+    text-anchor="start"
   >
     jaroj
   </text>

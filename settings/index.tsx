@@ -1,3 +1,37 @@
+/**
+ * TextInput の値 (`{"name":"10月 October oktobro","value":"10"}` や `{"name":"10"}`)
+ * から数値を取り出す. 未入力や読めない値なら undefined
+ */
+const readNumberSetting = (raw: string | undefined): number | undefined => {
+  if (raw === undefined) {
+    return undefined;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    const text = typeof parsed === "object" && parsed !== null
+      ? String(parsed.value !== undefined ? parsed.value : parsed.name)
+      : String(parsed);
+    const value = Number.parseInt(text, 10);
+    return Number.isFinite(value) ? value : undefined;
+  } catch (e) {
+    return undefined;
+  }
+};
+
+/** 指定した年月の日数. 年や月が未入力なら, ありうる最大の日数を返す */
+const daysInMonth = (
+  year: number | undefined,
+  month: number | undefined,
+): number => {
+  if (month === undefined || month < 1 || month > 12) {
+    return 31;
+  }
+  if (year === undefined) {
+    return [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  }
+  return new Date(year, month, 0).getDate();
+};
+
 registerSettingsPage(({ settings }) => (
   <Page>
     <TextInput
@@ -38,25 +72,20 @@ registerSettingsPage(({ settings }) => (
       label="birth day"
       placeholder="1"
       onAutocomplete={(value) => 
-        Array.from({length: [
-          31, // January
-          29, // February
-          31, // March
-          30, // April
-          31, // May
-          30, // June
-          31, // July
-          31, // August
-          30, // September
-          31, // October
-          30, // November
-          31, // December
-        ][Number.parseInt(JSON.parse(settings.birthMonth).value || '1') - 1]}, (_, i) => {
+        Array.from({
+          length: daysInMonth(
+            readNumberSetting(settings.birthYear),
+            readNumberSetting(settings.birthMonth),
+          ),
+        }, (_, i) => {
           const day = 1 + i;
           return { name: `${day}`, value: `${day}` };
         }).filter((option) => value ? option.name.includes(value) : true)
       }
     />
+    <Text>
+      誕生日を入力すると, 生まれてからの日数 (tagoj) と年数 (jaroj) に反映されます
+    </Text>
     <Link source="https://github.com/narumincho/narumincho-clock-face">GitHub narumincho/narumincho-clock-face</Link>
   </Page>
 ));
