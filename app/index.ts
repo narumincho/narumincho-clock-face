@@ -18,6 +18,7 @@ import {
   timeTexts,
 } from "./face";
 import {
+  countdownAt,
   type Effect,
   effectDuration,
   type EffectFrame,
@@ -240,9 +241,10 @@ const effectStep = (): void => {
   requestAnimationFrame(effectStep);
 };
 
-const startEffect = (effect: Effect): void => {
+/** startTime: 演出を始めたことにする時刻 (ミリ秒). 途中から見せるときは過去の時刻 */
+const startEffect = (effect: Effect, startTime: number = Date.now()): void => {
   currentEffect = effect;
-  effectStartTime = Date.now();
+  effectStartTime = startTime;
   if (!effectRunning) {
     effectRunning = true;
     requestAnimationFrame(effectStep);
@@ -251,6 +253,9 @@ const startEffect = (effect: Effect): void => {
 
 /** 毎時の演出を最後に始めた時. 画面が消えたら -1 に戻し, xx:00 のうちに点いたときにもう一度見せる */
 let lastHourEffect = -1;
+
+/** カウントダウンを最後に始めた時 (変わる前の時). 画面が消えたら -1 に戻す */
+let lastCountdownHour = -1;
 
 const startEffectIfNeeded = (now: Date): void => {
   const hours = now.getHours();
@@ -269,6 +274,16 @@ const startEffectIfNeeded = (now: Date): void => {
       lastHourEffect = hours;
     }
     startEffect(zorome);
+    return;
+  }
+  // 時が変わる直前 (xx:59:50〜) のカウントダウン.
+  // 途中で画面を点けたときは, 残り秒数に合った位置から見せる
+  const countdown = countdownAt(now);
+  if (countdown !== undefined) {
+    if (lastCountdownHour !== hours) {
+      lastCountdownHour = hours;
+      startEffect(countdown.effect, countdown.startTime);
+    }
     return;
   }
   // 毎時 (xx:00). 1 時間ごとに違う演出
@@ -304,6 +319,7 @@ display.addEventListener("change", () => {
   } else {
     clock.granularity = "off";
     lastHourEffect = -1;
+    lastCountdownHour = -1;
   }
 });
 

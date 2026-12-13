@@ -4,7 +4,7 @@
  *   npm run preview
  *
  * preview/index.html に, いくつかの時刻と電池残量の画面と,
- * 毎時 (24 通り), ゾロ目の時刻, ゾロ目の日の演出のアニメーションを書き出す.
+ * 毎時 (24 通り), ゾロ目の時刻, ゾロ目の日, 時が変わる前のカウントダウンの演出のアニメーションを書き出す.
  * フォントは実機の System-Regular ではなく Inter などで代用するので, 配置や大きさの目安として使う
  */
 import * as fs from "node:fs";
@@ -70,13 +70,19 @@ export const animations: ReadonlyArray<
     effect: { type: "allAligned" },
     date: new Date(2026, 11, 12, 12, 12, 12),
   },
+  {
+    title: "18:59:50 時が変わる前のカウントダウン (19 時の色)",
+    effect: { type: "countdown", hour: 19 },
+    date: new Date(2026, 11, 10, 18, 59, 50),
+  },
 ];
 
 const effectFrames = (effect: Effect, date: Date): Array<string> => {
   const frameCount = Math.ceil(((effectDuration(effect) + 600) / 1000) * fps);
   return Array.from({ length: frameCount }, (_, i) =>
     renderFaceSvg(view, {
-      date,
+      // 実機と同じように, 演出の間も時計は進む
+      date: new Date(date.getTime() + Math.floor(i / fps) * 1000),
       chargeLevel: 72,
       charging: false,
       effect: { effect, elapsed: (i * 1000) / fps },
