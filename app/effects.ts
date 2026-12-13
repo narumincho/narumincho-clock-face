@@ -18,12 +18,14 @@
  * zorome: 時・分・秒がそろう瞬間 (13:13:13 など). その時間の動きを虹色で
  * zoromeDay: ゾロ目の日 (12/12 など) の, 時・分・秒がそろう瞬間. 紙吹雪
  * allAligned: 月・日・時・分・秒が全部そろう瞬間 (12/12 12:12:12 など). 花火と紙吹雪
+ * countdown: 時が変わる直前 (xx:59:50〜). 次の時 (hour) の色で 10 秒数える
  */
 export type Effect =
   | { readonly type: "hour"; readonly hour: number }
   | { readonly type: "zorome"; readonly hour: number }
   | { readonly type: "zoromeDay" }
-  | { readonly type: "allAligned" };
+  | { readonly type: "allAligned" }
+  | { readonly type: "countdown"; readonly hour: number };
 
 /** 月と日が同じ日 (1/1, 2/2, ..., 12/12). 月は 1 始まり */
 export const isZoromeDay = (month: number, day: number): boolean =>
@@ -44,6 +46,38 @@ export const zoromeEffectAt = (
     return { type: "zorome", hour: hours };
   }
   return month === hours ? { type: "allAligned" } : { type: "zoromeDay" };
+};
+
+/** カウントダウンの長さ (ミリ秒). xx:59:50 から次の時の xx:00:00 まで */
+export const countdownDuration = 10000;
+
+/**
+ * now が時の変わる直前 (xx:59:50〜xx:59:59) なら, カウントダウンの演出と,
+ * それを始めたことにする時刻 (xx:59:50 ちょうど, ミリ秒).
+ * 途中で画面を点けたときも, 残り秒数に合った位置から見せるため
+ */
+export const countdownAt = (
+  now: Date,
+): { readonly effect: Effect; readonly startTime: number } | undefined => {
+  if (
+    now.getMinutes() !== 59 ||
+    now.getSeconds() < 60 - countdownDuration / 1000
+  ) {
+    return undefined;
+  }
+  const nextHourTime = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours() + 1,
+    0,
+    0,
+    0,
+  ).getTime();
+  return {
+    effect: { type: "countdown", hour: (now.getHours() + 1) % 24 },
+    startTime: nextHourTime - countdownDuration,
+  };
 };
 
 /** 毎時の演出の動き. 0 時から 23 時まで 1 つずつ */
@@ -185,6 +219,8 @@ export const effectDuration = (effect: Effect): number => {
       return 5000;
     case "allAligned":
       return 6000;
+    case "countdown":
+      return countdownDuration;
   }
 };
 
@@ -1946,6 +1982,117 @@ const allAlignedMotion = (e: number): Motion => {
 };
 
 /* ======================================================================
+ * 時が変わる前のカウントダウン
+ * ====================================================================== */
+
+/** 目盛りの数. 1 秒に 1 つずつ消える */
+const countdownSteps = countdownDuration / 1000;
+/** 画面のふちに沿う輪の中心と半径 */
+const countdownCenter = { x: 168, y: 168 } as const;
+const countdownRadius = 156;
+
+/**
+ * 画面のふちの輪が 12 時の方向へ向かって減っていき, 目盛りが 1 秒に 1 つ消える.
+ * 1 秒ごとに数字が小さく脈打ち, 残り 3 秒は大きく脈打って輪が広がり, 画面が光る
+ */
+const countdownMotion = (e: number, paint: Paint): Motion => {
+  const appear = progress(e, 0, 500);
+  const fadeOut = 1 - progress(e, countdownDuration - 400, 400);
+  /** 残り (1 → 0) */
+  const remaining = clamp01(1 - e / countdownDuration);
+  const second = Math.min(countdownSteps - 1, Math.floor(e / 1000));
+  /** 残りの秒数 (10 → 1) */
+  const left = countdownSteps - second;
+  const final = left <= 3;
+  /** 1 秒ごとの拍. 秒が変わった瞬間が 1 で, すぐに弱まる */
+  const beat = Math.pow(1 - clamp01((e - second * 1000) / 450), 2);
+  const scale = 1 + beat * (final ? 0.1 : 0.03) * appear;
+  const ringColor = mixColor(paint.color(0), paint.color(1), 1 - remaining);
+  return {
+    timeColor: mixColor(white, paint.color(0), appear * (0.2 + 0.8 * (1 - remaining))),
+    time: { scaleX: scale, scaleY: scale },
+    flash: {
+      opacity: final ? 0.08 * (4 - left) * beat : 0,
+      color: paint.light,
+    },
+    arcs: [
+      // うすい輪 (残りの道のり)
+      {
+        cx: countdownCenter.x,
+        cy: countdownCenter.y,
+        r: countdownRadius,
+        arcWidth: 2,
+        startAngle: 0,
+        sweepAngle: 360,
+        opacity: 0.25 * appear * fadeOut,
+        color: paint.color(1),
+      },
+      // 減っていく輪. 12 時の方向から時計回りに, 残りの分だけ
+      {
+        cx: countdownCenter.x,
+        cy: countdownCenter.y,
+        r: countdownRadius,
+        arcWidth: 6 + (final ? 4 * beat : 0),
+        startAngle: 0,
+        sweepAngle: 360 * remaining,
+        opacity: remaining * 360 < 0.5 ? 0 : appear,
+        color: ringColor,
+      },
+      // 残り 3 秒は, 秒が変わるたびに時刻から輪が広がる
+      final
+        ? expandingRing(e, {
+          start: second * 1000,
+          length: 900,
+          cx: timeCenter.x,
+          cy: timeCenter.y,
+          from: 50,
+          to: 150 + (3 - left) * 10,
+          width: 6,
+          color: paint.color((3 - left) / 2),
+        })
+        : hiddenArc,
+    ],
+    // 目盛り. j 番目は (j + 1) 秒で消え, そのとき減っていく輪の端がちょうどそこにある
+    lines: make(countdownSteps, (j) => {
+      const goneAt = (j + 1) * 1000;
+      const opacity = appear * (1 - progress(e, goneAt - 150, 300));
+      if (opacity <= 0) {
+        return hiddenLine;
+      }
+      return {
+        ...radialLine(
+          countdownCenter.x,
+          countdownCenter.y,
+          (360 / countdownSteps) * (countdownSteps - 1 - j),
+          countdownRadius - 16,
+          countdownRadius - 6,
+        ),
+        width: 3,
+        opacity,
+        color: paint.light,
+      };
+    }),
+    // 目盛りが消えるときに, その場所で粒がはじける
+    particles: make(countdownSteps, (j) => {
+      const goneAt = (j + 1) * 1000;
+      if (e < goneAt - 150 || e > goneAt + 450) {
+        return hiddenParticle;
+      }
+      const p = progress(e, goneAt - 150, 600);
+      const a = degToRad((360 / countdownSteps) * (countdownSteps - 1 - j));
+      const r = countdownRadius - 11;
+      return {
+        cx: countdownCenter.x + Math.sin(a) * r,
+        cy: countdownCenter.y - Math.cos(a) * r,
+        r: 2 + 7 * easeOutCubic(p),
+        opacity: 1 - p,
+        color: ringColor,
+      };
+    }),
+  };
+};
+
+/* ======================================================================
  * まとめ
  * ====================================================================== */
 
@@ -1983,6 +2130,11 @@ export const effectFrame = (effect: Effect, elapsed: number): EffectFrame => {
     ? zoromeMotion(effect.hour, elapsed)
     : effect.type === "zoromeDay"
     ? zoromeDayMotion(elapsed)
+    : effect.type === "countdown"
+    ? countdownMotion(
+      elapsed,
+      palettePaint(hourPalette(effect.hour), elapsed),
+    )
     : allAlignedMotion(elapsed);
   // 最後の 0.6 秒で, 数字の色と位置をふだんに戻す
   const back = progress(elapsed, duration - 600, 600);
